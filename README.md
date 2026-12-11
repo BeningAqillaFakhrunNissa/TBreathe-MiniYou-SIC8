@@ -1,53 +1,120 @@
-# TBreathe — Mini You | Stage 3
+# TBreathe — Mini You | Samsung Innovation Campus 8
 
-Prototipe pendamping pengobatan TBC berbasis IoT, website, AI, dan Machine Learning. Bukan perangkat medis dan tidak memverifikasi konsumsi obat. Gunakan hanya akun dan data pengujian prototipe, bukan informasi kesehatan pribadi.
+**Breathe Safer, Recover Stronger.**
 
-Website proyek: https://tbreathe.netlify.app
+TBreathe merupakan prototipe pendamping pengobatan Tuberkulosis (TBC) yang mengintegrasikan Internet of Things (IoT), Artificial Intelligence (AI), Machine Learning, dan website untuk membantu pemantauan serta pencatatan respons terhadap pengingat pengobatan.
 
-## Struktur repository
+Proyek ini dikembangkan oleh tim **Mini You** dalam Samsung Innovation Campus Batch 8 — Stage 3.
 
-| Folder | Isi |
-| --- | --- |
-| `Website/` | HTML, CSS, JavaScript, Netlify Functions, Streamlit dan konfigurasi |
-| `IoT_TBreathe_FINAL/` | Sketch ESP32 dan header audio, contoh konfigurasi perangkat |
-| `Cloudflare/` | Worker terakhir yang dikirim, struktur D1 hasil rekonstruksi, SQL view tanggal |
-| `Dataset/` | 150 catatan sintetis revisi dengan tanggal |
+## Website
 
-## Menjalankan proyek
+https://tbreathe.netlify.app
 
-### Website (Netlify)
+## Fitur Utama
 
-Buka folder `Website` di VS Code. Netlify menggunakan `public` untuk publish dan `netlify/functions` sebagai direktori fungsi. Untuk deployment baru, gunakan folder `Website` sebagai base directory. Hubungkan ke situs Netlify milik sendiri dan konfigurasi environment variables `TBREATHE_API_BASE` (base URL Worker) dan `TBREATHE_DEMO_KEY` (secret yang sesuai dengan `DEMO_KEY` pada Worker). Jangan simpan nilai rahasia pada Git.
+- Pengingat jadwal pengobatan.
+- Konfirmasi respons melalui perangkat IoT dan website.
+- Monitoring perangkat ESP32 secara real-time.
+- Grafik dan riwayat aktivitas sensor PIR.
+- Riwayat aktivitas dan visualisasi respons pengingat.
+- Analisis Machine Learning menggunakan Random Forest.
+- Asisten AI berbasis Gemini.
+- Pendampingan keluarga.
+- Jurnal gejala dan edukasi TBC.
 
-Untuk deployment manual, dari `Website`, gunakan `netlify.cmd deploy --prod` setelah CLI terpasang dan proyek terhubung ke situs yang benar. Untuk membuka website yang sudah online, tidak perlu deployment ulang.
+## Teknologi yang Digunakan
+
+| Teknologi | Implementasi |
+|---|---|
+| ESP32 | Mikrokontroler perangkat IoT |
+| PIR Sensor | Deteksi gerakan |
+| Arduino IDE | Pemrograman perangkat IoT |
+| HTML, CSS, JavaScript | Pengembangan website |
+| Netlify | Hosting website dan API Gateway |
+| Cloudflare Workers | Backend dan REST API |
+| Cloudflare D1 | Penyimpanan database |
+| Gemini AI | Asisten Tanya TBreathe |
+| Python | Pengolahan dan analisis data |
+| Streamlit | Dashboard analitik |
+| Scikit-learn | Implementasi Random Forest |
+
+## Arsitektur Sistem
+
+Perangkat ESP32 mengirimkan data sensor dan respons pengingat melalui REST API menuju Cloudflare Workers. Data disimpan dalam Cloudflare D1 dan diakses oleh website TBreathe melalui Netlify Functions.
+
+Streamlit melakukan pengolahan dataset, pelatihan Random Forest, dan evaluasi model. Hasil evaluasi disimpan kembali ke Cloudflare D1 sehingga dapat ditampilkan pada website TBreathe.
+
+## Struktur Repository
+
+| Folder | Keterangan |
+|---|---|
+| `Website/` | Source code website, API Gateway, dan Streamlit |
+| `IoT_TBreathe_FINAL/` | Program ESP32 dan konfigurasi perangkat |
+| `Cloudflare/` | Source code Worker dan struktur database |
+| `Dataset/` | Dataset sintetis untuk pengujian prototipe |
+
+## Machine Learning
+
+TBreathe menggunakan algoritma Random Forest untuk melakukan klasifikasi respons pengingat menjadi tiga kategori:
+
+- Tepat Waktu
+- Terlambat
+- Terlewat
+
+Hasil evaluasi Stage 3:
+
+| Parameter | Hasil |
+|---|---|
+| Algoritma | Random Forest |
+| Total data | 180 |
+| Data latih | 135 |
+| Data uji | 45 |
+| Pembagian data | 75:25 |
+| Accuracy | 66,7% |
+
+Model aktif menggunakan menit jadwal sebagai fitur prediksi, dengan hyperparameter tuning, cross-validation, dan baseline sebagai pembanding.
+
+Dataset mencakup 150 catatan sintetis dan catatan pengujian prototipe. Hasil evaluasi bersifat eksploratif, dipengaruhi distribusi kelas, dan belum merupakan validasi klinis. Prediksi berbasis riwayat PIR belum diterapkan pada model aktif Stage 3.
+
+## Menjalankan Proyek
+
+### Website
+
+Buka folder `Website` menggunakan Visual Studio Code. Konfigurasi Netlify dan environment variables sesuai dengan instance Cloudflare yang digunakan.
+
+Deployment dilakukan menggunakan perintah `netlify.cmd deploy --prod` dari folder Website setelah situs dikonfigurasi.
 
 ### Cloudflare
 
-`Cloudflare/worker.js` merupakan salinan Worker terakhir yang dikirim sebelum rencana fitur ML tambahan. Versi aktif di dashboard belum dibandingkan langsung. Binding database bernama `DB`. Konfigurasi di Cloudflare (bukan di Git): `DEMO_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODE`, `TBREATHE_DEMO_EMAIL` sesuai kebutuhan kode. Gunakan akun prototipe saja.
+Gunakan `worker.js` untuk backend Cloudflare Workers dengan binding database D1 bernama `DB`.
 
-`database_schema_rekonstruksi.sql` adalah struktur tabel dari tangkapan layar D1 ditambah view yang digunakan pada Stage 3; bukan ekspor resmi, indeks dan trigger tambahan belum diverifikasi. Jalankan hanya pada database baru/kosong setelah diperiksa. `view_tanggal_stage3.sql` merupakan migrasi view yang dipakai pada database lama, bukan langkah yang perlu diulang untuk situs aktif. View membatasi pembacaan tanggal sintetis ke ID dataset revisi tertentu. Untuk instalasi baru, sesuaikan ID tersebut dengan dataset prototipe yang diimpor, atau pertahankan ID pada instalasi uji yang terisolasi. Jangan menjalankan migrasi pada database produksi tanpa backup.
+Struktur database yang disertakan merupakan hasil rekonstruksi Stage 3. Periksa kesesuaiannya sebelum instalasi pada database baru. Versi Worker yang disertakan belum dibandingkan langsung dengan versi aktif.
 
 ### Streamlit
 
-Dari folder `Website`:
+Jalankan perintah berikut dari folder `Website` secara terpisah:
 
-```powershell
-python -m pip install -r .\streamlit\requirements.txt
-python -m streamlit run .\streamlit\dashboard.py --server.address 127.0.0.1
-```
+1. Instal dependensi: `python -m pip install -r .\streamlit\requirements.txt`
+2. Jalankan dashboard: `python -m streamlit run .\streamlit\dashboard.py --server.address 127.0.0.1`
 
-Buka http://127.0.0.1:8501, hubungkan akun prototipe, perbarui data, lalu proses dataset. Hasil terakhir diterbitkan ke D1 melalui API. Monitoring lokal opsional memakai environment variables `TBREATHE_STATUS_URL`, `TBREATHE_DEMO_KEY`, dan `TBREATHE_STATUS_TOKEN`. Dashboard saat ini menunjuk endpoint TBreathe yang ada; jika memasang instance terpisah, sesuaikan `API_URL` dan URL pemeriksaan perangkat pada `dashboard.py`.
+Dashboard dapat diakses melalui http://127.0.0.1:8501.
 
-### ESP32
+### Perangkat IoT
 
-Buka folder `IoT_TBreathe_FINAL` dengan Arduino IDE. Gunakan board ESP32 yang sesuai dan library yang diimpor sketch (termasuk Adafruit GFX dan ST7789). Salin `tbreathe_secrets.example.h` menjadi `tbreathe_secrets.h` secara lokal dan isi token perangkat yang sah; isi SSID/password Wi-Fi pada sketch secara lokal. Atur ID perangkat dan URL telemetry/sync untuk instance yang digunakan. Header contoh mempertahankan bundel sertifikat CA publik, bukan private key. Jangan commit nilai Wi-Fi, token, atau konfigurasi lokal yang sudah diisi.
+Buka sketch ESP32 menggunakan Arduino IDE, instal library yang diperlukan, lalu sesuaikan konfigurasi perangkat, koneksi Wi-Fi, token, dan endpoint API secara lokal.
 
-## Dataset dan batasan evaluasi
+Kredensial asli tidak disertakan dalam repository untuk menjaga keamanan sistem.
 
-Dataset yang disertakan berisi 150 catatan **sintetis**: 98 Tepat Waktu, 50 Terlambat, 2 Terlewat. Tanggal sintetis dan nilai PIR pada CSV tidak berasal dari observasi ESP32 nyata. Dataset disertakan untuk dokumentasi/pengujian prototipe; tidak menyertakan data akun, riwayat pasien, atau log perangkat aktual.
+## Tim Pengembang
 
-Model Random Forest aktif menggunakan menit jadwal, split stratified 75:25, tuning dan pembanding baseline pada Streamlit. Screenshot pengujian terakhir menunjukkan accuracy 66,7% pada 45 data uji gabungan (135 data latih); angka ini bukan validasi klinis dan dapat dipengaruhi ketimpangan kelas. Tidak ada klaim inferensi real-time atau model yang menggunakan riwayat PIR. Rencana fitur tambahan tidak disertakan sebagai komponen aktif Stage 3.
+**Mini You**
 
-## Pengumpulan
+Samsung Innovation Campus Batch 8
 
-Paket ini merupakan salinan source code untuk GitHub; tidak mengubah aplikasi yang berjalan. File cadangan, cache, database lokal Netlify, dan kredensial asli tidak disertakan. Untuk database_schema resmi, ambil ekspor struktur tanpa data dari D1 dan bandingkan dengan rekonstruksi. Jangan mengunggah data pengguna atau kredensial ke repository, meskipun private.
+Stage 3 — IoT, AI & Machine Learning Project
+
+## Disclaimer
+
+TBreathe merupakan prototipe edukasi dan inovasi teknologi, bukan perangkat medis atau pengganti konsultasi tenaga kesehatan. Konfirmasi pengingat tidak membuktikan konsumsi obat.
+
+© 2026 Mini You — TBreathe.
